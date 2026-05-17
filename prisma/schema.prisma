@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  name            String
+  email           String   @unique
+  passwordHash    String
+  phone           String?
+  avatar          String?
+  bio             String?
+  role            String   @default("citizen")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+  
+  // Relations
+  pets            Pet[]
+  sentMessages    Message[] @relation("sender")
+  receivedMessages Message[] @relation("receiver")
+  favorites       Favorite[]
+  notifications   Notification[]
+}
+
+model Pet {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  type           String
+  gender         String
+  size           String
+  primaryColor   String
+  status         String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+  
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images         PetImage[]
+  location       Location?
+  adoptionProfile AdoptionProfile?
+  messages       Message[]
+  favorites      Favorite[]
+  notifications  Notification[]
+}
+
+model Location {
+  id        Int     @id @default(autoincrement())
+  petId     Int     @unique
+  district  String
+  address   String?
+  latitude  Float?
+  longitude Float?
+  pet       Pet     @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model PetImage {
+  id        Int     @id @default(autoincrement())
+  petId     Int
+  imageUrl  String
+  isMain    Boolean @default(false)
+  pet       Pet     @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model AdoptionProfile {
+  id           Int     @id @default(autoincrement())
+  petId        Int     @unique
+  requirements String?
+  sterilized   Boolean @default(false)
+  vaccinated   Boolean @default(false)
+  pet          Pet     @relation(fields: [petId], references: [id])
+}
+
+model Message {
+  id          Int      @id @default(autoincrement())
+  senderId    Int
+  receiverId  Int
+  petId       Int?
+  text        String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  
+  sender      User     @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  pet         Pet?     @relation(fields: [petId], references: [id], onDelete: SetNull)
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  petId     Int
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, petId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String   // "message", "favorite_pet", "pet_found", etc
+  title     String
+  message   String
+  petId     Int?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet       Pet?     @relation(fields: [petId], references: [id], onDelete: SetNull)
+}
