@@ -2,14 +2,13 @@
  * Utility para subir imágenes a Cloudinary a través del backend
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-
 export async function uploadToCloudinary(file: File, token: string): Promise<string> {
   const formData = new FormData();
   formData.append('file', file);
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/upload`, {
+    // URL relativa: ver el comentario equivalente en api-client.ts
+    const response = await fetch('/api/upload', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,

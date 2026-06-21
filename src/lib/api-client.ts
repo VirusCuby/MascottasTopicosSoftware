@@ -1,5 +1,3 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-
 export class ApiClient {
   private token: string | null = null;
 
@@ -35,7 +33,11 @@ export class ApiClient {
   }
 
   private async request(endpoint: string, method = 'GET', body?: unknown) {
-    const url = `${API_BASE_URL}/api${endpoint}`;
+    // URL relativa a propósito: el frontend y la API viven en el mismo dominio,
+    // y una URL absoluta basada en NEXT_PUBLIC_APP_URL puede no coincidir con el
+    // dominio real (ej. una URL de preview/deployment distinta a la configurada),
+    // causando que el navegador bloquee la petición como cross-origin.
+    const url = `/api${endpoint}`;
     const options: RequestInit = {
       method,
       headers: this.getHeaders(),
