@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAuth, successResponse } from '@/lib/api-utils';
+import { requireAuth, successResponse, errorResponse } from '@/lib/api-utils';
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,12 +22,12 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return successResponse({ user: null });
+      return errorResponse('User not found', 404);
     }
 
     return successResponse({ user });
   } catch (error) {
     console.error('Get current user error:', error);
-    return successResponse({ user: null });
+    return errorResponse('Failed to fetch current user', 500);
   }
 }

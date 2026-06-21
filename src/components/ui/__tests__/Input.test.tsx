@@ -37,7 +37,7 @@ describe('Input Component', () => {
   it('applies error class when error exists', () => {
     const { container } = render(<Input error="Error message" />)
     const input = container.querySelector('input')
-    expect(input?.className).toContain('border-red-500')
+    expect(input?.className).toContain('border-coral')
   })
 
   it('handles all standard input types', () => {

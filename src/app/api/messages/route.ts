@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, successResponse, errorResponse } from '@/lib/api-utils';
+import { createMessageSchema, formatZodError } from '@/lib/validation';
 
 // GET /api/messages?conversationWith={userId}
 export async function GET(request: NextRequest) {
@@ -55,15 +56,15 @@ export async function POST(request: NextRequest) {
     const payload = await requireAuth(request);
     if (payload instanceof Response) return payload;
 
-    const { receiverId, text, petId } = await request.json();
-
-    if (!receiverId || !text) {
-      return errorResponse('receiverId and text are required', 400);
+    const parsed = createMessageSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return errorResponse(formatZodError(parsed.error), 400);
     }
+    const { receiverId, text, petId } = parsed.data;
 
     // Validar que el destinatario existe
     const receiver = await prisma.user.findUnique({
-      where: { id: parseInt(receiverId) },
+      where: { id: receiverId },
     });
 
     if (!receiver) {
@@ -73,9 +74,9 @@ export async function POST(request: NextRequest) {
     const message = await prisma.message.create({
       data: {
         senderId: payload.id,
-        receiverId: parseInt(receiverId),
+        receiverId,
         text,
-        petId: petId ? parseInt(petId) : null,
+        petId: petId ?? null,
       },
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
@@ -87,11 +88,11 @@ export async function POST(request: NextRequest) {
     // Crear notificación
     await prisma.notification.create({
       data: {
-        userId: parseInt(receiverId),
+        userId: receiverId,
         type: 'message',
         title: 'Nuevo mensaje',
         message: `${payload.name} te envió un mensaje`,
-        petId: petId ? parseInt(petId) : null,
+        petId: petId ?? null,
       },
     });
 

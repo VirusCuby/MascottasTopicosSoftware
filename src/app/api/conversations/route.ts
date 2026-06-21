@@ -36,7 +36,15 @@ export async function GET(request: NextRequest) {
     });
 
     // Agrupar por usuario único
-    const conversationsMap = new Map<number, any>();
+    type Conversation = {
+      userId: number;
+      userName: string;
+      userAvatar: string | null;
+      lastMessage: string;
+      lastMessageTime: Date;
+      lastMessageSenderId: number;
+    };
+    const conversationsMap = new Map<number, Conversation>();
 
     messages.forEach((msg) => {
       const otherUserId = msg.senderId === payload.id ? msg.receiverId : msg.senderId;

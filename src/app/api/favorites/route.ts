@@ -92,33 +92,3 @@ export async function POST(request: NextRequest) {
     return errorResponse('Failed to add to favorites', 500);
   }
 }
-
-// DELETE /api/favorites/[id]
-export async function DELETE(request: NextRequest) {
-  try {
-    const payload = await requireAuth(request);
-    if (payload instanceof Response) return payload;
-
-    const petId = request.nextUrl.pathname.split('/').pop();
-
-    if (!petId) {
-      return errorResponse('petId is required', 400);
-    }
-
-    const favorite = await prisma.favorite.deleteMany({
-      where: {
-        userId: payload.id,
-        petId: parseInt(petId),
-      },
-    });
-
-    if (favorite.count === 0) {
-      return errorResponse('Favorite not found', 404);
-    }
-
-    return successResponse({ message: 'Removed from favorites' });
-  } catch (error) {
-    console.error('Delete favorite error:', error);
-    return errorResponse('Failed to remove from favorites', 500);
-  }
-}

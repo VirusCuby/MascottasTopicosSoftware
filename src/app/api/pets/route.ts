@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, successResponse, errorResponse } from '@/lib/api-utils';
 import { geocodeAddress } from '@/lib/geocoding';
+import { createPetSchema, formatZodError } from '@/lib/validation';
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
     const includeFound = searchParams.get('includeFound') === 'true';
 
     // Build filter - by default exclude "found" pets
-    const where: any = {};
+    const where: Prisma.PetWhereInput = {};
     if (status) {
       where.status = status;
     } else if (!includeFound) {
@@ -64,26 +66,15 @@ export async function POST(request: NextRequest) {
       return payload;
     }
 
-    const {
-      type,
-      gender,
-      size,
-      primaryColor,
-      description,
-      status,
-      location,
-      images,
-    } = await request.json();
-
-    if (!type || !gender || !size || !primaryColor || !status) {
-      return errorResponse(
-        'Missing required fields: type, gender, size, primaryColor, status',
-        400
-      );
+    const parsed = createPetSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return errorResponse(formatZodError(parsed.error), 400);
     }
+    const { type, gender, size, primaryColor, description, status, location, images } =
+      parsed.data;
 
     // Procesar ubicación y geocoding
-    let locationData: any = undefined;
+    let locationData: Prisma.PetCreateInput['location'] = undefined;
 
     if (location && location.address) {
       let latitude = location.latitude;
@@ -109,7 +100,7 @@ export async function POST(request: NextRequest) {
       if (latitude && longitude) {
         locationData = {
           create: {
-            district: location.district || null,
+            district: location.district,
             address: location.address,
             latitude,
             longitude,

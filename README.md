@@ -1,321 +1,158 @@
-# 🐾 Mascotas Trux - Portal de Mascotas Perdidas y Adopción
+# 🐾 Mascotas Trux
 
-Plataforma web completa para reportar mascotas perdidas, mascotas encontradas y animales en adopción en Trujillo, Perú. Conecta a dueños de mascotas, rescatistas y personas interesadas en adoptar.
+Portal web para reportar mascotas perdidas, mascotas encontradas, y mascotas en adopción en Trujillo, Perú. Cualquiera puede entrar a ver los reportes; para publicar uno o mandar mensajes hay que crear una cuenta.
 
-## 🎯 Características Principales
+Esta guía asume que no sabes nada de este proyecto todavía. Sigue los pasos en orden.
 
-### Core Features
-- ✅ **Autenticación JWT** - Registro e inicio de sesión seguro
-- ✅ **Reportar Mascotas** - Crear reportes de mascotas perdidas/encontradas
-- ✅ **Galería de Imágenes** - Subir múltiples imágenes con Cloudinary
-- ✅ **Mapa Interactivo** - Ver mascotas en un mapa con Leaflet
-- ✅ **Búsqueda y Filtrado** - Filtrar por tipo, estado, ubicación
+## ¿Qué necesito tener instalado primero?
 
-### Features Avanzadas (Phase A)
-- ✅ **Sistema de Mensajería** - Chat entre usuarios
-- ✅ **Favoritos/Wishlist** - Guardar mascotas favoritas
-- ✅ **Notificaciones** - Alertas en tiempo real
-- ✅ **Perfil de Usuario** - Gestionar información personal
+1. **Node.js** versión 20 o más nueva. Descárgalo de [nodejs.org](https://nodejs.org) (instala la versión "LTS"). Para confirmar que quedó instalado, abre una terminal y escribe:
+   ```bash
+   node --version
+   ```
+   Debe mostrarte algo como `v20.x.x` o más.
 
-### En Construcción
-- 🔄 **Testing** - Suite completa de tests (Jest, E2E)
-- 🔄 **Deployment** - Vercel + Railway
-- 🔄 **Documentación API** - Swagger/OpenAPI
+2. **PostgreSQL** (la base de datos). La forma más fácil para empezar es crear una base gratuita en [neon.com](https://neon.com) o [supabase.com](https://supabase.com) — te dan una URL de conexión sin instalar nada en tu compu. Si prefieres instalarlo en tu propia máquina, descárgalo de [postgresql.org](https://www.postgresql.org/download/).
 
-## 🛠️ Stack Tecnológico
+3. **Una cuenta en [Cloudinary](https://cloudinary.com)** (gratis) — ahí se guardan las fotos de las mascotas que la gente sube.
 
-### Frontend
-- **Next.js 16.2.4** - React framework con SSR
-- **TypeScript 5** - Type safety
-- **Tailwind CSS 4** - Utility-first styling
-- **React-Leaflet** - Mapas interactivos
-- **React-Hooks** - State management
+4. **Git** para descargar el código. Si no lo tienes, [descárgalo aquí](https://git-scm.com/downloads).
 
-### Backend (API Routes)
-- **Next.js API Routes** - Serverless functions
-- **Node.js + Express-like routing**
-- **Prisma ORM 5.22** - Database management
+## Paso a paso para correrlo en tu computadora
 
-### Database & Storage
-- **PostgreSQL 15+** - Relational database
-- **Cloudinary** - Image hosting & CDN
-- **Prisma Migrations** - Database versioning
+### 1. Descargar el código
 
-### Authentication & Security
-- **JWT (JSON Web Tokens)** - Bearer token auth
-- **Bcrypt** - Password hashing
-- **CORS** - Cross-origin security
-
-### Development Tools
-- **ESLint** - Code linting
-- **Jest** - Unit testing framework
-- **Testing Library** - Component testing
-
-## 📋 Requisitos Previos
-
-- Node.js 18+
-- PostgreSQL 15+
-- npm o yarn
-- Cuenta Cloudinary (para subir imágenes)
-
-## 🚀 Instalación y Setup
-
-### 1. Clonar Repositorio
 ```bash
-git clone <repo-url>
-cd MASCOTAS/mascotas-app
+git clone https://github.com/VirusCuby/MascottasTopicosSoftware.git
+cd MascottasTopicosSoftware
 ```
 
-### 2. Instalar Dependencias
+### 2. Instalar las dependencias
+
+Esto descarga todas las librerías que el proyecto necesita (puede tardar un par de minutos):
+
 ```bash
 npm install
 ```
 
-### 3. Configurar Variables de Entorno
-Crear archivo `.env.local`:
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/mascotas_db?schema=public
-JWT_SECRET=your_super_secure_secret_here
-CLOUDINARY_CLOUD_NAME=djanamytl
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=djanamytl
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+### 3. Configurar las variables de entorno
+
+El proyecto necesita un archivo `.env.local` con tus propias claves (base de datos, Cloudinary, etc.) — ese archivo nunca se sube a GitHub porque tiene información sensible. Hay una plantilla lista para copiar:
+
+```bash
+cp .env.example .env.local
 ```
 
-### 4. Configurar Base de Datos
+Abre `.env.local` con cualquier editor de texto y rellena cada valor:
+
+- `DATABASE_URL` → la URL de conexión que te dio Neon/Supabase/tu Postgres local.
+- `JWT_SECRET` → cualquier texto largo y aleatorio (esto firma las sesiones de los usuarios). Por ejemplo, puedes generarlo así: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` → los encuentras en el dashboard de Cloudinary, sección "API Keys".
+- `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` → el mismo valor que `CLOUDINARY_CLOUD_NAME`.
+- `NEXT_PUBLIC_APP_URL` → déjalo como `http://localhost:3000` mientras pruebas en tu compu.
+
+### 4. Crear las tablas en la base de datos
+
+Esto le dice a la base de datos cómo deben verse las tablas (usuarios, mascotas, mensajes, etc.):
+
 ```bash
-# Crear base de datos PostgreSQL
-createdb mascotas_db
-
-# Ejecutar migraciones
-npx prisma migrate dev
-
-# Generar cliente Prisma
+npx prisma migrate deploy
 npx prisma generate
 ```
 
-### 5. Iniciar Servidor de Desarrollo
+### 5. Encender el proyecto
+
 ```bash
 npm run dev
 ```
 
-Accede a http://localhost:3000
+Abre tu navegador en **http://localhost:3000** — ya debería estar funcionando.
 
-## 📁 Estructura del Proyecto
+### ¿Cómo lo apago?
 
-```
-mascotas-app/
-├── src/
-│   ├── app/
-│   │   ├── api/               # API Routes
-│   │   │   ├── auth/          # Authentication endpoints
-│   │   │   ├── pets/          # Pet CRUD endpoints
-│   │   │   ├── messages/      # Messaging endpoints
-│   │   │   ├── favorites/     # Favorites endpoints
-│   │   │   ├── notifications/ # Notifications endpoints
-│   │   │   └── upload/        # Image upload endpoint
-│   │   ├── layout.tsx         # Root layout
-│   │   ├── page.tsx           # Home page
-│   │   ├── login/             # Login page
-│   │   ├── registro/          # Registration page
-│   │   ├── reportar/          # Report pet page
-│   │   ├── perdidos/          # Lost pets listing
-│   │   ├── adopcion/          # Adoption listing
-│   │   ├── favoritos/         # Favorites page
-│   │   ├── mensajes/          # Messages page
-│   │   ├── perfil/            # User profile page
-│   │   └── mascotas/[id]/     # Pet detail page
-│   ├── components/
-│   │   ├── ui/                # Reusable UI components
-│   │   │   ├── Input.tsx
-│   │   │   ├── Button.tsx
-│   │   │   ├── Textarea.tsx
-│   │   │   ├── Select.tsx
-│   │   │   └── Alert.tsx
-│   │   ├── forms/             # Form components
-│   │   ├── PetCard.tsx        # Pet card component
-│   │   ├── PetsList.tsx       # Pets list component
-│   │   ├── Map.tsx            # Map wrapper
-│   │   ├── MapContent.tsx     # Map implementation
-│   │   ├── ChatInterface.tsx  # Chat component
-│   │   ├── NotificationsBell.tsx # Notifications component
-│   │   └── Navbar.tsx         # Navigation bar
-│   ├── lib/
-│   │   ├── prisma.ts          # Prisma client
-│   │   ├── jwt.ts             # JWT utilities
-│   │   ├── auth.ts            # Password hashing
-│   │   ├── api-utils.ts       # API helpers
-│   │   ├── api-client.ts      # Frontend API client
-│   │   ├── session.ts         # Session management
-│   │   ├── cloudinary.ts      # Cloudinary utilities
-│   │   └── swagger.ts         # OpenAPI spec
-│   └── globals.css            # Global styles
-├── prisma/
-│   └── schema.prisma          # Database schema
-├── jest.config.js             # Jest configuration
-├── jest.setup.js              # Jest setup file
-├── vercel.json                # Vercel deployment config
-├── .env.example               # Environment variables template
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+En la terminal donde corre, presiona `Ctrl + C`.
 
-## 🔌 API Endpoints
+## ¿Cómo sé que todo quedó bien armado? (verificación)
 
-### Authentication
-- `POST /api/auth/register` - Crear nueva cuenta
-- `POST /api/auth/login` - Iniciar sesión
-- `GET /api/auth/me` - Obtener usuario actual
+Antes de dar por hecho que algo está roto, corre esto — si todo sale en verde, el proyecto está sano:
 
-### Mascotas
-- `GET /api/pets` - Listar mascotas (con filtros)
-- `POST /api/pets` - Crear nueva mascota
-- `GET /api/pets/:id` - Obtener detalles de mascota
-- `PUT /api/pets/:id` - Actualizar mascota
-- `DELETE /api/pets/:id` - Eliminar mascota
-
-### Mensajes
-- `GET /api/messages?conversationWith=userId` - Obtener conversación
-- `POST /api/messages` - Enviar mensaje
-
-### Favoritos
-- `GET /api/favorites` - Obtener favoritos
-- `POST /api/favorites` - Agregar a favoritos
-- `DELETE /api/favorites/:petId` - Remover de favoritos
-
-### Notificaciones
-- `GET /api/notifications` - Obtener notificaciones
-- `PUT /api/notifications/:id/read` - Marcar como leída
-- `POST /api/notifications/read-all` - Marcar todas como leídas
-
-### Usuario
-- `GET /api/users/profile` - Obtener perfil
-- `PUT /api/users/profile` - Actualizar perfil
-
-## 🗄️ Modelos de Base de Datos
-
-Ver [Schema Prisma](prisma/schema.prisma) para detalles completos.
-
-### Entidades Principales
-- **User** - Usuarios registrados
-- **Pet** - Mascotas reportadas
-- **Location** - Ubicación de mascota
-- **PetImage** - Imágenes de mascota
-- **Message** - Mensajes entre usuarios
-- **Favorite** - Mascotas favoritas
-- **Notification** - Notificaciones del sistema
-
-## 🧪 Testing
-
-### Ejecutar Tests
 ```bash
-npm test
+npm run lint      # revisa errores de estilo/código
+npm test          # corre las pruebas automáticas
+npm run build     # compila la versión de producción
 ```
 
-### Tests Disponibles
-- ✅ Unit tests para API client
-- ✅ Component tests para UI components
+## ¿Cómo funciona esto por dentro? (mapa rápido)
 
-### Cobertura
-```bash
-npm test -- --coverage
+No necesitas leer todo el código para entender el proyecto, solo saber dónde buscar:
+
+```
+src/
+├── app/                  → cada carpeta es una página (Next.js usa el nombre de la carpeta como la URL)
+│   ├── page.tsx          → la página de inicio ("/")
+│   ├── login/            → "/login"
+│   ├── registro/         → "/registro" (crear cuenta)
+│   ├── reportar/         → "/reportar" (publicar una mascota)
+│   ├── perdidos/         → "/perdidos" (listado de mascotas perdidas)
+│   ├── adopcion/         → "/adopcion"
+│   ├── mascotas/[id]/    → "/mascotas/16", el detalle de una mascota puntual
+│   ├── mensajes/         → chat entre usuarios
+│   ├── favoritos/        → mascotas guardadas
+│   ├── mis-reportes/     → lo que tú mismo publicaste
+│   ├── perfil/           → tu cuenta
+│   └── api/              → el "backend": cada carpeta aquí es un endpoint (ej. api/pets/ responde a /api/pets)
+├── components/           → piezas reutilizables de interfaz (tarjetas de mascota, formularios, el menú de arriba...)
+├── lib/                  → funciones de apoyo (conexión a la base de datos, JWT, validaciones, el cliente que llama a la API)
+└── types/                → formas de los datos (TypeScript)
+
+prisma/schema.prisma      → la definición de las tablas de la base de datos
+scripts/screenshot.mjs    → toma una captura de cualquier página corriendo (útil para revisar visualmente)
 ```
 
-## 📦 Build & Deployment
+**La idea general:** las páginas en `src/app/` muestran la interfaz; cuando necesitan datos, llaman a los endpoints en `src/app/api/` (definidos via `src/lib/api-client.ts`); esos endpoints hablan con la base de datos PostgreSQL a través de Prisma.
 
-### Build Producción
-```bash
-npm run build
-```
+## Comandos disponibles
 
-### Deploy a Vercel
-1. Conectar repositorio a Vercel
-2. Configurar variables de entorno
-3. Auto-deploy en cada push a main
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Corre el proyecto en tu compu para desarrollar |
+| `npm run build` | Compila la versión lista para producción |
+| `npm start` | Corre esa versión ya compilada |
+| `npm run lint` | Revisa errores de estilo/código |
+| `npm test` | Corre las pruebas automáticas |
+| `npx prisma studio` | Abre una interfaz visual para ver/editar la base de datos en el navegador |
+| `node scripts/screenshot.mjs <url> <archivo.png>` | Toma una captura de pantalla de cualquier página (ej. `node scripts/screenshot.mjs http://localhost:3000/ home.png`) |
 
-Ver [VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md) para detalles.
+## Problemas comunes
 
-### Deploy a Railway
-1. Crear proyecto en Railway
-2. Conectar PostgreSQL
-3. Agregar variables de entorno
-4. Ejecutar migraciones
+**"No puedo conectarme a la base de datos"** → revisa que `DATABASE_URL` en `.env.local` esté bien escrita y que la base de datos esté efectivamente corriendo/accesible. Después vuelve a correr `npx prisma migrate deploy`.
 
-Ver [RAILWAY_DEPLOYMENT.md](../RAILWAY_DEPLOYMENT.md) para detalles.
+**"Las imágenes no se suben"** → revisa las 3 variables de Cloudinary en `.env.local`. Las imágenes deben ser de tipo foto (jpg/png) y pesar menos de 5MB.
 
-## 🔒 Seguridad
+**"El mapa no aparece o sale en blanco"** → recarga la página; el mapa (Leaflet) solo carga en el navegador, no en el servidor, así que la primera carga puede tardar un instante.
 
-- Contraseñas hasheadas con bcrypt (salt: 10)
-- JWT con expiración de 7 días
-- CORS configurado
-- Variables de entorno para secretos
-- Validación en cliente y servidor
-- Encriptación de archivos en Cloudinary
+**"npm install falla"** → confirma que tienes Node 20+ (`node --version`) y vuelve a intentar.
 
-## 📱 Páginas Disponibles
+## Desplegarlo para que cualquiera lo use desde internet
 
-| Ruta | Descripción |
-|------|-------------|
-| `/` | Home - Bienvenida |
-| `/login` | Iniciar sesión |
-| `/registro` | Crear cuenta |
-| `/reportar` | Reportar mascota |
-| `/perdidos` | Mascotas perdidas |
-| `/adopcion` | Mascotas en adopción |
-| `/mascotas/:id` | Detalle de mascota |
-| `/favoritos` | Tus favoritos |
-| `/mensajes` | Chat |
-| `/perfil` | Perfil de usuario |
+La forma más simple con este proyecto es **Vercel** (hosting de la app) + **Neon o Supabase** (base de datos):
 
-## 🐛 Troubleshooting
+1. Crea la base de datos en Neon o Supabase y copia su `DATABASE_URL`.
+2. Entra a [vercel.com](https://vercel.com), conecta tu cuenta de GitHub, e importa este repositorio.
+3. En la configuración del proyecto en Vercel, agrega las mismas variables que tienes en `.env.local` (con la `DATABASE_URL` de producción, y `NEXT_PUBLIC_APP_URL` apuntando a la URL que te dé Vercel).
+4. Despliega. Cada vez que subas cambios a la rama `main`, Vercel vuelve a desplegar solo.
+5. La primera vez, corre las migraciones contra la base de datos de producción desde tu compu (apuntando temporalmente `DATABASE_URL` a la de producción):
+   ```bash
+   npx prisma migrate deploy
+   ```
 
-### Error de conexión a BD
-```bash
-# Verificar que PostgreSQL está corriendo
-# Verificar DATABASE_URL en .env.local
-npx prisma migrate dev
-```
+## Stack técnico (para referencia)
 
-### Error en Cloudinary
-- Verificar credenciales en .env.local
-- Verificar que el archivo es tipo image/*
-- Verificar tamaño < 5MB
-
-### Error en Leaflet
-- Usar dynamic import con `ssr: false`
-- No usar SSR en componentes interactivos
-
-## 📚 Documentación Adicional
-
-- [API Documentation](src/lib/swagger.ts) - Especificación OpenAPI
-- [Vercel Deploy Guide](../VERCEL_DEPLOYMENT.md)
-- [Railway Deploy Guide](../RAILWAY_DEPLOYMENT.md)
-- [Environment Variables](. env.example)
-
-## 📞 Soporte
-
-- 🐛 Reportar bugs: GitHub Issues
-- 💬 Preguntas: [Email]
-- 📖 Docs: Este README
-
-## 📄 Licencia
-
-MIT License - Libre para usar y modificar
-
-## 🚀 Próximas Mejoras
-
-- [ ] Notificaciones en tiempo real (WebSockets)
-- [ ] Mobile app (React Native)
-- [ ] Sistema de ratings/reviews
-- [ ] Integración con redes sociales
-- [ ] Dark mode
-- [ ] Internacionalización (i18n)
-- [ ] Analytics
-
----
-
-**Versión:** 1.0.0  
-**Última actualización:** Mayo 2026  
-**Estado:** En Desarrollo 🚧
+- **Next.js 16** (App Router) + **React 19** + **TypeScript**
+- **Tailwind CSS 4** para estilos, **Fraunces + Geist** como tipografías
+- **Prisma** + **PostgreSQL** como base de datos
+- **JWT** (`jose`) + **bcrypt** para autenticación
+- **Cloudinary** para alojar las fotos
+- **Leaflet / react-leaflet** para el mapa
+- **motion** (animaciones), **sonner** (notificaciones), **lucide-react** (íconos), **zod** (validación de formularios)
+- **Jest** (pruebas automáticas) + **Playwright** (capturas/verificación visual)

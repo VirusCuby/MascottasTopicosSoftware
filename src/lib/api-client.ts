@@ -5,14 +5,20 @@ export class ApiClient {
 
   setToken(token: string) {
     this.token = token;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('auth_token', token);
+    }
   }
 
   clearToken() {
     this.token = null;
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('auth_token');
+    }
   }
 
   private getHeaders() {
-    const headers: any = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
 
@@ -28,7 +34,7 @@ export class ApiClient {
     return headers;
   }
 
-  private async request(endpoint: string, method = 'GET', body?: any) {
+  private async request(endpoint: string, method = 'GET', body?: unknown) {
     const url = `${API_BASE_URL}/api${endpoint}`;
     const options: RequestInit = {
       method,

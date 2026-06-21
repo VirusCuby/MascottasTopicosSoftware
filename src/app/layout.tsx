@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 
@@ -13,9 +14,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["opsz", "SOFT", "WONK"],
+});
+
 export const metadata: Metadata = {
-  title: "Portal de Mascotas Trujillo",
-  description: "Reporta y encuentra mascotas perdidas en Trujillo",
+  title: "Mascotas Trux — Portal de Mascotas Perdidas y Adopción en Trujillo",
+  description:
+    "Reporta, busca y encuentra mascotas perdidas, encontradas y en adopción en Trujillo, Perú.",
 };
 
 export default function RootLayout({
@@ -26,11 +34,12 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <body className="min-h-screen bg-gray-50 flex flex-col text-gray-900">
+      <body className="min-h-screen flex flex-col">
         <Navbar />
         {children}
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

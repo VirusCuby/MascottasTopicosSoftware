@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, successResponse, errorResponse } from '@/lib/api-utils';
 
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const unreadOnly = searchParams.get('unreadOnly') === 'true';
 
-    const where: any = { userId: payload.id };
+    const where: Prisma.NotificationWhereInput = { userId: payload.id };
     if (unreadOnly) where.isRead = false;
 
     const notifications = await prisma.notification.findMany({
@@ -27,10 +28,6 @@ export async function GET(request: NextRequest) {
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
-    });
-
-    const unreadCount = await prisma.notification.count({
-      where: { userId: payload.id, isRead: false },
     });
 
     return successResponse(notifications);

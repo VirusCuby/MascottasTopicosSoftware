@@ -20,10 +20,10 @@ interface MapProps {
 const MapContent = dynamic(() => import('./MapContent'), {
   ssr: false,
   loading: () => (
-    <div className="flex items-center justify-center rounded-lg bg-gray-100" style={{ height: '500px' }}>
+    <div className="flex items-center justify-center rounded-tag bg-ink/5" style={{ height: '500px' }}>
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-2"></div>
-        <p className="text-gray-600">Cargando mapa...</p>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-marigold mx-auto mb-2"></div>
+        <p className="text-ink/60">Cargando mapa...</p>
       </div>
     </div>
   ),
@@ -33,8 +33,8 @@ export default function Map({ locations, height = '500px' }: MapProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center rounded-lg bg-gray-100" style={{ height }}>
-          <p className="text-gray-600">Cargando mapa...</p>
+        <div className="flex items-center justify-center rounded-tag bg-ink/5" style={{ height }}>
+          <p className="text-ink/60">Cargando mapa...</p>
         </div>
       }
     >

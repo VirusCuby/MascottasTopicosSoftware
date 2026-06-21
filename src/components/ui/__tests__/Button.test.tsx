@@ -26,19 +26,19 @@ describe('Button Component', () => {
   it('renders primary variant with correct styles', () => {
     const { container } = render(<Button variant="primary">Primary</Button>)
     const button = container.querySelector('button')
-    expect(button?.className).toContain('bg-orange-600')
+    expect(button?.className).toContain('bg-marigold')
   })
 
   it('renders secondary variant with correct styles', () => {
     const { container } = render(<Button variant="secondary">Secondary</Button>)
     const button = container.querySelector('button')
-    expect(button?.className).toContain('bg-gray-200')
+    expect(button?.className).toContain('border-ink/20')
   })
 
   it('renders danger variant with correct styles', () => {
     const { container } = render(<Button variant="danger">Delete</Button>)
     const button = container.querySelector('button')
-    expect(button?.className).toContain('bg-red-600')
+    expect(button?.className).toContain('bg-coral')
   })
 
   it('disables button when disabled prop is true', () => {
@@ -49,13 +49,13 @@ describe('Button Component', () => {
 
   it('disables button when isLoading is true', () => {
     render(<Button isLoading>Loading</Button>)
-    const button = screen.getByText('Loading') as HTMLButtonElement
+    const button = screen.getByRole('button') as HTMLButtonElement
     expect(button.disabled).toBe(true)
   })
 
   it('shows loading spinner text when isLoading is true', () => {
     render(<Button isLoading>Loading</Button>)
-    expect(screen.getByText(/loading/i)).toBeInTheDocument()
+    expect(screen.getByText(/cargando/i)).toBeInTheDocument()
   })
 
   it('accepts type prop', () => {

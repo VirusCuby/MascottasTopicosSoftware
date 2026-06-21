@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ink: #14302b;
+  --color-paper: #f6f1e4;
+  --color-marigold: #e8a23d;
+  --color-coral: #d85b4a;
+  --color-moss: #5c8a6a;
+  --color-sky: #3e8e8c;
+
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: var(--color-ink);
+  --color-paper: var(--color-paper);
+  --color-marigold: var(--color-marigold);
+  --color-coral: var(--color-coral);
+  --color-moss: var(--color-moss);
+  --color-sky: var(--color-sky);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-fraunces);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-tag: 0.875rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Borde tipo "costura" para el motivo de etiqueta de collar */
+.stitched-border {
+  border: 1px dashed color-mix(in srgb, var(--color-ink) 25%, transparent);
 }
