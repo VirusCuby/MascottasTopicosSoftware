@@ -1,5 +1,10 @@
 'use client';
 
+import Link from 'next/link';
+import { motion } from 'motion/react';
+import { AlertCircle, Bird, Cat, CheckCircle2, Dog, Heart, MapPin, PawPrint } from 'lucide-react';
+import type { PetImage, PetLocation, PetOwner } from '@/types/pet';
+
 interface PetCardProps {
   id: number;
   type: string;
@@ -7,11 +12,25 @@ interface PetCardProps {
   size: string;
   primaryColor: string;
   status: string;
-  description?: string;
-  images: any[];
-  location?: any;
-  user?: any;
+  description?: string | null;
+  images: PetImage[];
+  location?: PetLocation | null;
+  user?: PetOwner;
+  isFavorited?: boolean;
+  onToggleFavorite?: () => void;
 }
+
+const TYPE_ICONS: Record<string, typeof Dog> = {
+  dog: Dog,
+  cat: Cat,
+  bird: Bird,
+};
+
+const STATUS = {
+  lost: { label: 'Perdido', icon: AlertCircle, classes: 'bg-coral text-white' },
+  found: { label: 'Encontrado', icon: CheckCircle2, classes: 'bg-moss text-white' },
+  adoption: { label: 'Adopción', icon: Heart, classes: 'bg-sky text-white' },
+} as const;
 
 export default function PetCard({
   id,
@@ -24,81 +43,101 @@ export default function PetCard({
   images,
   location,
   user,
+  isFavorited,
+  onToggleFavorite,
 }: PetCardProps) {
-  const imageUrl = images?.[0]?.imageUrl || 'https://via.placeholder.com/300x200?text=Mascota';
-  
-  const statusColors = {
-    lost: 'bg-red-100 text-red-800',
-    found: 'bg-green-100 text-green-800',
-    adoption: 'bg-blue-100 text-blue-800',
-  };
-
-  const statusLabels = {
-    lost: '🔴 Perdido',
-    found: '🟢 Encontrado',
-    adoption: '💙 Adopción',
-  };
+  const imageUrl = images?.[0]?.imageUrl;
+  const TypeIcon = TYPE_ICONS[type] ?? PawPrint;
+  const statusInfo = STATUS[status as keyof typeof STATUS];
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-      <div className="relative h-48 bg-gray-200 overflow-hidden">
-        <img
-          src={imageUrl}
-          alt={`${type} ${primaryColor}`}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = 'https://via.placeholder.com/300x200?text=Mascota';
-          }}
-        />
-        <span className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-medium ${statusColors[status as keyof typeof statusColors]}`}>
-          {statusLabels[status as keyof typeof statusLabels]}
-        </span>
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="group bg-white rounded-tag stitched-border overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+    >
+      <div className="relative h-48 bg-ink/5 overflow-hidden">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={`${type} ${primaryColor}`}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-ink/20">
+            <PawPrint className="h-16 w-16" />
+          </div>
+        )}
+
+        {statusInfo && (
+          <motion.span
+            initial={{ rotate: -6 }}
+            whileHover={{ rotate: 0 }}
+            className={`absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-tag text-xs font-semibold shadow-sm ${statusInfo.classes}`}
+          >
+            <statusInfo.icon className="h-3.5 w-3.5" />
+            {statusInfo.label}
+          </motion.span>
+        )}
+
+        {onToggleFavorite && (
+          <button
+            onClick={onToggleFavorite}
+            className={`absolute top-3 right-3 p-2 rounded-full shadow-sm transition-colors ${
+              isFavorited ? 'bg-coral text-white' : 'bg-white/90 text-ink/40 hover:text-coral'
+            }`}
+            aria-label={isFavorited ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+          >
+            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-current' : ''}`} />
+          </button>
+        )}
       </div>
 
       <div className="p-4">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">
-            {type === 'dog' ? '🐕' : type === 'cat' ? '🐈' : '🐾'} {primaryColor}
-          </h3>
+        <div className="flex items-center gap-2 mb-2">
+          <TypeIcon className="h-5 w-5 text-marigold" />
+          <h3 className="font-display text-lg font-semibold text-ink">{primaryColor}</h3>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mb-3 text-sm text-gray-600">
+        <div className="grid grid-cols-2 gap-2 mb-3 text-sm text-ink/70">
           <div>
-            <span className="font-medium">Género:</span> {gender === 'male' ? 'Macho' : 'Hembra'}
+            <span className="font-medium text-ink/50">Género:</span> {gender === 'male' ? 'Macho' : 'Hembra'}
           </div>
           <div>
-            <span className="font-medium">Tamaño:</span> {size}
+            <span className="font-medium text-ink/50">Tamaño:</span> {size}
           </div>
         </div>
 
         {description && (
-          <p className="text-sm text-gray-600 mb-3 line-clamp-2">{description}</p>
+          <p className="text-sm text-ink/70 mb-3 line-clamp-2">{description}</p>
         )}
 
         {location && (
-          <div className="text-sm text-gray-600 mb-3">
-            <span className="font-medium">📍 {location.district}</span>
-            {location.address && <p>{location.address}</p>}
+          <div className="flex items-start gap-1.5 text-sm text-ink/70 mb-3">
+            <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-ink/40" />
+            <div>
+              <span className="font-medium">{location.district}</span>
+              {location.address && <p>{location.address}</p>}
+            </div>
           </div>
         )}
 
         {user && (
-          <div className="border-t pt-3 text-sm">
-            <p className="text-gray-700">
+          <div className="border-t border-ink/10 pt-3 text-sm">
+            <p className="text-ink/80">
               <span className="font-medium">Contacto:</span> {user.name}
             </p>
-            {user.phone && <p className="text-gray-600">{user.phone}</p>}
-            <p className="text-gray-600">{user.email}</p>
+            {user.phone && <p className="text-ink/60">{user.phone}</p>}
+            <p className="text-ink/60">{user.email}</p>
           </div>
         )}
 
-        <a
+        <Link
           href={`/mascotas/${id}`}
-          className="mt-3 w-full inline-block text-center bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-colors font-medium"
+          className="mt-3 w-full inline-block text-center bg-ink text-paper py-2 rounded-tag hover:bg-ink/90 transition-colors font-medium"
         >
           Ver Detalles
-        </a>
+        </Link>
       </div>
-    </div>
+    </motion.div>
   );
 }

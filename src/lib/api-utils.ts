@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyToken } from './jwt';
+import { verifyToken, JwtPayload } from './jwt';
 
-export async function requireAuth(request: NextRequest) {
+export async function requireAuth(
+  request: NextRequest
+): Promise<JwtPayload | NextResponse> {
   const token = request.headers.get('authorization')?.replace('Bearer ', '');
 
   if (!token) {
@@ -23,7 +25,7 @@ export async function requireAuth(request: NextRequest) {
   return payload;
 }
 
-export function successResponse(data: any, status = 200) {
+export function successResponse(data: unknown, status = 200) {
   return NextResponse.json(data, { status });
 }
 

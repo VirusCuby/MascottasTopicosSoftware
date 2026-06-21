@@ -62,7 +62,7 @@ describe('ApiClient', () => {
       )
     })
 
-    it('should handle error responses', async () => {
+    it('should throw on error responses', async () => {
       const mockFetch = jest.fn().mockResolvedValue({
         ok: false,
         status: 404,
@@ -70,8 +70,7 @@ describe('ApiClient', () => {
       })
       global.fetch = mockFetch
 
-      const result = await apiClient.request('/not-found', 'GET')
-      expect(result.error).toBeDefined()
+      await expect(apiClient.request('/not-found', 'GET')).rejects.toThrow('Not found')
     })
   })
 

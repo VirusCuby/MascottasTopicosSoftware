@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { ImagePlus, X } from 'lucide-react';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import Textarea from '@/components/ui/Textarea';
@@ -47,7 +49,8 @@ export default function ReportPetForm() {
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [imagesError, setImagesError] = useState<string | null>(null);
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [formData, setFormData] = useState({
@@ -61,11 +64,24 @@ export default function ReportPetForm() {
     address: '',
   });
 
+  useEffect(() => {
+    if (!localStorage.getItem('auth_token')) {
+      toast.error('Inicia sesión para reportar una mascota');
+      router.push('/login');
+    }
+  }, [router]);
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +90,7 @@ export default function ReportPetForm() {
 
     const fileArray = Array.from(files).slice(0, 5); // Máximo 5 imágenes
     setSelectedImages(fileArray);
+    setImagesError(null);
 
     // Crear previsualizaciones
     const urls = fileArray.map((file) => URL.createObjectURL(file));
@@ -82,31 +99,45 @@ export default function ReportPetForm() {
 
   const removeImage = (index: number) => {
     setSelectedImages((prev) => prev.filter((_, i) => i !== index));
-    setPreviewUrls((prev) => {
-      const newUrls = prev.filter((_, i) => i !== index);
-      return newUrls;
-    });
+    setPreviewUrls((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setImagesError(null);
+
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      setError('Debes iniciar sesión para reportar una mascota');
+      return;
+    }
+
+    const requiredFields: Record<string, string> = {
+      status: 'Elige el estado de la mascota',
+      type: 'Elige el tipo de mascota',
+      gender: 'Elige el género',
+      size: 'Elige el tamaño',
+      primaryColor: 'Indica el color principal',
+    };
+    const nextFieldErrors: Record<string, string> = {};
+    for (const [field, message] of Object.entries(requiredFields)) {
+      if (!formData[field as keyof typeof formData]) {
+        nextFieldErrors[field] = message;
+      }
+    }
+    const missingImages = selectedImages.length === 0;
+    if (missingImages) setImagesError('Selecciona al menos una imagen');
+
+    if (Object.keys(nextFieldErrors).length > 0 || missingImages) {
+      setFieldErrors(nextFieldErrors);
+      setError('Revisa los campos resaltados antes de continuar');
+      return;
+    }
+    setFieldErrors({});
+
     setLoading(true);
-
     try {
-      const token = localStorage.getItem('auth_token');
-      if (!token) {
-        throw new Error('Debes iniciar sesión para reportar una mascota');
-      }
-
-      if (!formData.type || !formData.gender || !formData.size || !formData.primaryColor || !formData.status) {
-        throw new Error('Por favor completa todos los campos requeridos');
-      }
-
-      if (selectedImages.length === 0) {
-        throw new Error('Por favor selecciona al menos una imagen');
-      }
-
       // Subir imágenes a Cloudinary
       setUploadingImage(true);
       const imageUrls: string[] = [];
@@ -137,13 +168,13 @@ export default function ReportPetForm() {
         images: imageUrls,
       };
 
-      const response = await apiClient.createPet(petData);
-      setSuccess(true);
+      await apiClient.createPet(petData);
+      toast.success('¡Mascota reportada exitosamente!');
 
       setTimeout(() => {
         router.push('/');
         router.refresh();
-      }, 1500);
+      }, 800);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al reportar mascota');
     } finally {
@@ -153,19 +184,10 @@ export default function ReportPetForm() {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-8 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Reportar Mascota</h1>
+    <div className="bg-white rounded-tag stitched-border p-8 max-w-2xl mx-auto">
+      <h1 className="font-display text-2xl font-semibold text-ink mb-6">Reportar Mascota</h1>
 
-      {error && (
-        <Alert type="error" message={error} onClose={() => setError(null)} />
-      )}
-
-      {success && (
-        <Alert
-          type="success"
-          message="¡Mascota reportada exitosamente! Redirigiendo..."
-        />
-      )}
+      {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
       <form onSubmit={handleSubmit} className="mt-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -175,6 +197,7 @@ export default function ReportPetForm() {
             value={formData.status}
             onChange={handleChange}
             options={PET_STATUS}
+            error={fieldErrors.status}
             required
           />
 
@@ -184,6 +207,7 @@ export default function ReportPetForm() {
             value={formData.type}
             onChange={handleChange}
             options={PET_TYPES}
+            error={fieldErrors.type}
             required
           />
 
@@ -193,6 +217,7 @@ export default function ReportPetForm() {
             value={formData.gender}
             onChange={handleChange}
             options={PET_GENDERS}
+            error={fieldErrors.gender}
             required
           />
 
@@ -202,6 +227,7 @@ export default function ReportPetForm() {
             value={formData.size}
             onChange={handleChange}
             options={PET_SIZES}
+            error={fieldErrors.size}
             required
           />
 
@@ -212,6 +238,7 @@ export default function ReportPetForm() {
             placeholder="Ejemplo: Marrón, Blanco, Gris"
             value={formData.primaryColor}
             onChange={handleChange}
+            error={fieldErrors.primaryColor}
             required
           />
 
@@ -244,10 +271,14 @@ export default function ReportPetForm() {
 
         {/* Sección de imágenes */}
         <div className="mt-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wide text-ink/60 mb-2">
             Fotos de la Mascota * (Máximo 5)
           </label>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-orange-500 transition">
+          <div
+            className={`border-2 border-dashed rounded-tag p-6 text-center cursor-pointer transition-colors ${
+              imagesError ? 'border-coral' : 'border-ink/20 hover:border-marigold'
+            }`}
+          >
             <input
               type="file"
               multiple
@@ -257,17 +288,18 @@ export default function ReportPetForm() {
               className="hidden"
               id="image-input"
             />
-            <label htmlFor="image-input" className="cursor-pointer block">
-              <div className="text-4xl mb-2">📸</div>
-              <p className="text-gray-600 font-medium">Haz clic para seleccionar imágenes</p>
-              <p className="text-sm text-gray-500">o arrastra y suelta</p>
+            <label htmlFor="image-input" className="cursor-pointer flex flex-col items-center gap-2">
+              <ImagePlus className="h-8 w-8 text-ink/30" />
+              <p className="text-ink/70 font-medium">Haz clic para seleccionar imágenes</p>
+              <p className="text-sm text-ink/40">o arrastra y suelta</p>
             </label>
           </div>
+          {imagesError && <p className="mt-1 text-sm text-coral">{imagesError}</p>}
 
           {/* Vista previa de imágenes */}
           {previewUrls.length > 0 && (
             <div className="mt-4">
-              <p className="text-sm font-medium text-gray-700 mb-2">
+              <p className="text-sm font-medium text-ink/70 mb-2">
                 {previewUrls.length} imagen{previewUrls.length !== 1 ? 's' : ''} seleccionada{previewUrls.length !== 1 ? 's' : ''}
               </p>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -276,19 +308,20 @@ export default function ReportPetForm() {
                     <img
                       src={url}
                       alt={`Preview ${idx + 1}`}
-                      className="w-full h-32 object-cover rounded-lg"
+                      className="w-full h-32 object-cover rounded-tag"
                     />
                     {idx === 0 && (
-                      <div className="absolute top-1 left-1 bg-orange-500 text-white text-xs px-2 py-1 rounded">
+                      <div className="absolute top-1 left-1 bg-marigold text-ink text-xs font-semibold px-2 py-1 rounded-tag">
                         Principal
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => removeImage(idx)}
-                      className="absolute top-1 right-1 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                      className="absolute top-1 right-1 bg-coral text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label="Quitar imagen"
                     >
-                      ✕
+                      <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ))}

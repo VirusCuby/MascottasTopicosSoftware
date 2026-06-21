@@ -1,25 +1,36 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
 }
 
-export default function Input({ label, error, className, ...props }: InputProps) {
+export default function Input({ label, error, className, id, ...props }: InputProps) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const errorId = `${inputId}-error`;
+
   return (
     <div className="mb-4">
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={inputId} className="block text-xs font-semibold uppercase tracking-wide text-ink/60 mb-1">
           {label}
         </label>
       )}
       <input
-        className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
-          error ? 'border-red-500' : ''
-        } ${className}`}
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`w-full px-3 py-2 bg-white border border-ink/15 rounded-tag focus:outline-none focus:ring-2 focus:ring-marigold focus:border-transparent ${
+          error ? 'border-coral' : ''
+        } ${className ?? ''}`}
         {...props}
       />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-sm text-coral">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

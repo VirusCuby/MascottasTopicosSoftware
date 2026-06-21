@@ -3,14 +3,15 @@ import { prisma } from '@/lib/prisma';
 import { comparePassword } from '@/lib/auth';
 import { createToken } from '@/lib/jwt';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { loginSchema, formatZodError } from '@/lib/validation';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json();
-
-    if (!email || !password) {
-      return errorResponse('Missing required fields: email, password', 400);
+    const parsed = loginSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return errorResponse(formatZodError(parsed.error), 400);
     }
+    const { email, password } = parsed.data;
 
     // Find user
     const user = await prisma.user.findUnique({

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Image from 'next/image';
+import { AlertCircle, CheckCircle2, Heart, MapPin, MessageCircle, PawPrint } from 'lucide-react';
 
 interface Pet {
   id: number;
@@ -29,6 +29,12 @@ interface Pet {
   };
 }
 
+const STATUS = {
+  lost: { label: 'Perdido', icon: AlertCircle, classes: 'text-coral' },
+  found: { label: 'Encontrado', icon: CheckCircle2, classes: 'text-moss' },
+  adoption: { label: 'Adopción', icon: Heart, classes: 'text-sky' },
+} as const;
+
 export default function MascotaDetallePage() {
   const [pet, setPet] = useState<Pet | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,9 +60,10 @@ export default function MascotaDetallePage() {
         setLoading(false);
       }
     };
-    
+
     fetchPet();
   }, [id]);
+
   const handleRequestInfo = () => {
     if (pet?.user.id) {
       router.push(`/mensajes?conversationWith=${pet.user.id}`);
@@ -65,8 +72,16 @@ export default function MascotaDetallePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
+      <div className="max-w-4xl mx-auto py-10 px-4">
+        <div className="bg-white rounded-tag stitched-border overflow-hidden md:flex">
+          <div className="md:w-1/2 h-80 bg-ink/5 animate-pulse" />
+          <div className="p-8 md:w-1/2 space-y-3">
+            <div className="h-4 w-24 bg-ink/10 rounded animate-pulse" />
+            <div className="h-7 w-48 bg-ink/10 rounded animate-pulse" />
+            <div className="h-4 w-full bg-ink/10 rounded animate-pulse" />
+            <div className="h-4 w-3/4 bg-ink/10 rounded animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -74,64 +89,90 @@ export default function MascotaDetallePage() {
   if (!pet) {
     return (
       <div className="max-w-4xl mx-auto py-10 px-4">
-        <div className="bg-white rounded-lg shadow-md p-8 text-center">
-          <p className="text-gray-600 text-lg">Mascota no encontrada</p>
+        <div className="bg-white rounded-tag stitched-border p-12 text-center">
+          <PawPrint className="h-10 w-10 mx-auto text-ink/20 mb-3" />
+          <p className="text-ink/60 text-lg">Mascota no encontrada</p>
         </div>
       </div>
     );
   }
 
-  const mainImage = pet.images.find(img => img.isMain)?.imageUrl || pet.images[0]?.imageUrl || 'https://res.cloudinary.com/demo/image/upload/v1/mascotas_ejemplo';
+  const mainImage = pet.images.find((img) => img.isMain)?.imageUrl ?? pet.images[0]?.imageUrl;
+  const statusInfo = STATUS[pet.status as keyof typeof STATUS];
 
   return (
     <div className="max-w-4xl mx-auto py-10 px-4">
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-white rounded-tag stitched-border overflow-hidden">
         <div className="md:flex">
           {/* Imagen */}
-          <div className="md:flex-shrink-0 md:w-1/2">
-            <img
-              src={mainImage}
-              alt={`Imagen de ${pet.type}`}
-              className="w-full h-80 object-cover md:h-full"
-            />
+          <div className="md:flex-shrink-0 md:w-1/2 bg-ink/5">
+            {mainImage ? (
+              <img
+                src={mainImage}
+                alt={`Imagen de ${pet.type}`}
+                className="w-full h-80 object-cover md:h-full"
+              />
+            ) : (
+              <div className="w-full h-80 md:h-full flex items-center justify-center text-ink/20">
+                <PawPrint className="h-16 w-16" />
+              </div>
+            )}
           </div>
 
           {/* Detalles */}
           <div className="p-8 md:w-1/2">
-            <div className="uppercase tracking-wide text-sm text-orange-500 font-semibold mb-1">
-              Estado: {pet.status === 'lost' ? 'Perdido' : pet.status === 'found' ? 'Encontrado' : 'Adopción'}
-            </div>
-            <h1 className="block mt-1 text-2xl leading-tight font-bold text-gray-900">
-              {pet.type === 'dog' ? 'Perro' : 'Gato'} {pet.gender === 'male' ? 'Macho' : 'Hembra'}
+            {statusInfo && (
+              <div className={`flex items-center gap-1.5 uppercase tracking-wide text-sm font-semibold mb-1 ${statusInfo.classes}`}>
+                <statusInfo.icon className="h-4 w-4" />
+                {statusInfo.label}
+              </div>
+            )}
+            <h1 className="font-display block mt-1 text-2xl leading-tight font-semibold text-ink">
+              {pet.type === 'dog' ? 'Perro' : pet.type === 'cat' ? 'Gato' : pet.type === 'bird' ? 'Ave' : 'Mascota'}{' '}
+              {pet.gender === 'male' ? 'Macho' : 'Hembra'}
             </h1>
-            <p className="mt-2 text-gray-600 font-medium">Color: {pet.primaryColor} | Tamaño: {pet.size}</p>
-            
-            <div className="mt-4">
-              <h2 className="text-gray-900 font-semibold">Descripción:</h2>
-              <p className="mt-2 text-gray-600">
-                {pet.description || 'Sin descripción adicional.'}
-              </p>
-            </div>
+            <p className="mt-2 text-ink/70 font-medium">
+              Color: {pet.primaryColor} · Tamaño: {pet.size}
+            </p>
 
             <div className="mt-4">
-              <h2 className="text-gray-900 font-semibold">Ubicación (Aproximada):</h2>
-              <p className="mt-1 text-gray-600">
-                {pet.location?.district} - {pet.location?.address}
-              </p>
+              <h2 className="text-ink font-semibold">Descripción</h2>
+              <p className="mt-2 text-ink/70">{pet.description || 'Sin descripción adicional.'}</p>
             </div>
 
-            <div className="mt-6 border-t pt-4">
-              <h2 className="text-gray-900 font-semibold text-lg">Contacto del Reportante</h2>
-              <p className="text-gray-600 mt-2"><strong>Nombre:</strong> {pet.user.name}</p>
-              {pet.user.phone && <p className="text-gray-600"><strong>Teléfono:</strong> {pet.user.phone}</p>}
-              <p className="text-gray-600"><strong>Email:</strong> {pet.user.email}</p>
+            {(pet.location?.district || pet.location?.address) && (
+              <div className="mt-4 flex items-start gap-1.5">
+                <MapPin className="h-4 w-4 shrink-0 mt-1 text-ink/40" />
+                <div>
+                  <h2 className="text-ink font-semibold">Ubicación aproximada</h2>
+                  <p className="mt-1 text-ink/70">
+                    {pet.location?.district} {pet.location?.address && `- ${pet.location.address}`}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-6 border-t border-ink/10 pt-4">
+              <h2 className="text-ink font-semibold text-lg">Contacto del Reportante</h2>
+              <p className="text-ink/70 mt-2">
+                <strong className="text-ink">Nombre:</strong> {pet.user.name}
+              </p>
+              {pet.user.phone && (
+                <p className="text-ink/70">
+                  <strong className="text-ink">Teléfono:</strong> {pet.user.phone}
+                </p>
+              )}
+              <p className="text-ink/70">
+                <strong className="text-ink">Email:</strong> {pet.user.email}
+              </p>
             </div>
 
             <div className="mt-8">
-              <button 
+              <button
                 onClick={handleRequestInfo}
-                className="bg-orange-600 text-white font-bold py-2 px-4 rounded hover:bg-orange-700 w-full transition"
+                className="flex items-center justify-center gap-2 bg-marigold text-ink font-semibold py-2 px-4 rounded-tag hover:bg-marigold/90 w-full transition-colors"
               >
+                <MessageCircle className="h-4 w-4" />
                 Solicitar más información
               </button>
             </div>

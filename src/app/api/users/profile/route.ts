@@ -73,39 +73,3 @@ export async function PUT(request: NextRequest) {
     return errorResponse('Failed to update profile', 500);
   }
 }
-
-// GET /api/users/:id (perfil público)
-export async function GET_PUBLIC(request: NextRequest) {
-  try {
-    const userId = request.nextUrl.pathname.split('/').pop();
-
-    if (!userId) {
-      return errorResponse('User ID required', 400);
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: parseInt(userId) },
-      select: {
-        id: true,
-        name: true,
-        avatar: true,
-        bio: true,
-        createdAt: true,
-        _count: {
-          select: {
-            pets: true,
-          },
-        },
-      },
-    });
-
-    if (!user) {
-      return errorResponse('User not found', 404);
-    }
-
-    return successResponse({ user });
-  } catch (error) {
-    console.error('Get public profile error:', error);
-    return errorResponse('Failed to fetch profile', 500);
-  }
-}

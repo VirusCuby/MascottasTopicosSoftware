@@ -3,16 +3,18 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { toast } from 'sonner';
+import { PawPrint } from 'lucide-react';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Alert from '@/components/ui/Alert';
 import { apiClient } from '@/lib/api-client';
+import { notifyAuthChange } from '@/lib/auth-events';
 
 export default function RegisterForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -53,12 +55,9 @@ export default function RegisterForm() {
         localStorage.setItem('auth_token', response.token);
         localStorage.setItem('userId', String(response.user.id));
         localStorage.setItem('userName', response.user.name);
-        setSuccess(true);
-
-        setTimeout(() => {
-          router.push('/');
-          router.refresh();
-        }, 1000);
+        notifyAuthChange();
+        toast.success('¡Cuenta creada! Bienvenido a Mascotas Trux');
+        router.push('/');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al registrarse');
@@ -69,19 +68,13 @@ export default function RegisterForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Crear Cuenta</h1>
+      <div className="bg-white rounded-tag stitched-border p-8">
+        <div className="flex items-center gap-2 mb-6">
+          <PawPrint className="h-6 w-6 text-marigold" />
+          <h1 className="font-display text-2xl font-semibold text-ink">Crear Cuenta</h1>
+        </div>
 
-        {error && (
-          <Alert type="error" message={error} onClose={() => setError(null)} />
-        )}
-
-        {success && (
-          <Alert
-            type="success"
-            message="¡Registro exitoso! Redirigiendo..."
-          />
-        )}
+        {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
         <form onSubmit={handleSubmit} className="mt-6">
           <Input
@@ -124,19 +117,14 @@ export default function RegisterForm() {
             required
           />
 
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={loading}
-            className="w-full py-2 mt-4"
-          >
+          <Button type="submit" variant="primary" isLoading={loading} className="w-full py-2 mt-4">
             Registrarse
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-gray-600">
+        <p className="mt-4 text-center text-ink/60">
           ¿Ya tienes cuenta?{' '}
-          <Link href="/login" className="text-orange-600 hover:text-orange-700 font-medium">
+          <Link href="/login" className="text-marigold hover:text-marigold/80 font-medium">
             Iniciar Sesión
           </Link>
         </p>

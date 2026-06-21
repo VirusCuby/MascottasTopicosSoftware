@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, successResponse, errorResponse } from '@/lib/api-utils';
+import { updatePetSchema, formatZodError } from '@/lib/validation';
 
 export async function GET(
   request: NextRequest,
@@ -65,8 +66,12 @@ export async function PUT(
       return errorResponse('You do not have permission to update this pet', 403);
     }
 
+    const parsed = updatePetSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return errorResponse(formatZodError(parsed.error), 400);
+    }
     const { type, gender, size, primaryColor, description, status, location } =
-      await request.json();
+      parsed.data;
 
     const updatedPet = await prisma.pet.update({
       where: { id: petId },
